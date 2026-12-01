@@ -10,12 +10,14 @@ class LogoutSubscriber implements EventSubscriberInterface
 {
     public function onLogoutEvent(LogoutEvent $event): void
     {
-        $returnTo = $event->getRequest()->query->get('returnTo');
-        if (!$returnTo) {
+        $request = $event->getRequest();
+        $returnTo = $request->query->getString('returnTo');
+        if ('' === $returnTo) {
             return;
         }
 
-        $event->setResponse(new RedirectResponse((string) $returnTo));
+        // An absolute URL on the current host: browsers read "//evil.example" or "/\evil.example" as another site
+        $event->setResponse(new RedirectResponse($request->getUriForPath('/' . ltrim($returnTo, '/'))));
     }
 
     public static function getSubscribedEvents(): array
