@@ -53,7 +53,8 @@ Without option, the `default` context applies.
   is also deployed on Clever Cloud (`clevercloud/`, `.buildpacks`, `app.json`), which
   builds from the repository root
 - PostgreSQL 16: user/pass/db = `app`/`app`, DATABASE_URL already configured in `.env`
-  (`app_test` database in the test environment)
+  (`app_test` database in the test environment). On Clever Cloud, `.env.prod` builds it
+  from the add-on's `POSTGRESQL_ADDON_*` variables: never set DATABASE_URL there
 - nginx + php-fpm (service `frontend`), Traefik router, HTTPS on `<root_domain>` (see `castor.php`)
 - Node/yarn only inside the `builder` container
 - Front-end: AssetMapper, without a build step. Bootstrap and Mermaid are pinned in
