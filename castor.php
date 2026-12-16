@@ -35,7 +35,7 @@ function create_default_variables(): array
         'project_name' => $projectName,
         'root_domain' => "{$projectName}.{$tld}",
         'extra_domains' => [],
-        'php_version' => '8.5',
+        'php_version' => '8.6',
         'registry' => 'ghcr.io/lyrixx/sflive-paris2016-workflow',
     ];
 }

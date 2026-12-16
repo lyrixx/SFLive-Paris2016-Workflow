@@ -12,7 +12,7 @@ x-php-build: &php-build
     additional_contexts:
         app: ../..
     args:
-        PHP_VERSION: "${PHP_VERSION:-8.5}"
+        PHP_VERSION: "${PHP_VERSION:-8.6}"
 
 x-app-env: &app-env
     APP_SECRET: "${APP_SECRET:-not-a-secret}"
