@@ -8,7 +8,6 @@
 .home
 clevercloud
 infrastructure
-node_modules
 tests
 tools
 var

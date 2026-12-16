@@ -12,7 +12,6 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         curl \
         ca-certificates \
-        gnupg \
     && curl -sSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb \
     && dpkg -i /tmp/debsuryorg-archive-keyring.deb \
     && echo "deb [signed-by=/usr/share/keyrings/deb.sury.org-php.gpg] https://packages.sury.org/php/ trixie main" > /etc/apt/sources.list.d/sury.list \
@@ -100,26 +99,15 @@ FROM php-base AS builder
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-ARG NODEJS_VERSION=26.x
-RUN curl -s https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /usr/share/keyrings/nodesource.gpg \
-    && echo "deb [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODEJS_VERSION} nodistro main" > /etc/apt/sources.list.d/nodesource.list
-
-# Default toys
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+# Default toys. No Node.js: the front-end uses AssetMapper, without a build step
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         "git" \
         "make" \
-        "nodejs" \
         "php${PHP_VERSION}-dev" \
         "unzip" \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /usr/share/doc/* \
-    # Node.js no longer ships Corepack since version 25
-    && npm install -g corepack@0.37.0 \
-    && npm cache clean --force \
-    && corepack enable \
-    && yarn set version stable
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /usr/share/doc/*
 
 # Install a fake sudo command
 # The real `sudo` refuses to work because the container runs as the host's
@@ -191,18 +179,13 @@ WORKDIR /var/www
 #   docker buildx build --build-context app=../../../.. --target php .
 #
 # Every build step only runs if the application needs it (composer.json,
-# package.json, importmap.php...), so adapt them to your project.
+# importmap.php...), so adapt them to your project.
 
 FROM builder AS app-build
 
 ENV APP_ENV=prod
 ENV APP_DEBUG=0
 ENV COMPOSER_ALLOW_SUPERUSER=1
-
-# The application lives at the root of /var/www (no application/ directory): drop the
-# package.json left there by `yarn set version stable` (builder stage), it would be taken
-# for the application's one
-RUN rm -f package.json
 
 # Dependencies first, for better layer caching. "app" is a build context, not a stage.
 # The brackets make every file optional
@@ -218,12 +201,6 @@ RUN if [ -f composer.json ]; then \
         composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader \
         && composer dump-env prod; \
     fi \
-    && if [ -f yarn.lock ]; then \
-        yarn install --immutable && yarn build; \
-    elif [ -f package-lock.json ]; then \
-        npm ci && npm run build; \
-    fi \
-    && rm -rf node_modules \
     && if [ -f importmap.php ]; then \
         bin/console importmap:install \
         && bin/console asset-map:compile; \
