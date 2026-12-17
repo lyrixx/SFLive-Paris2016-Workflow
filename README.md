@@ -26,7 +26,7 @@ The Docker infrastructure provides a web stack with:
  - PostgreSQL
  - PHP
  - Traefik
- - A container with some tooling (Composer, Node, Yarn / NPM)
+ - A container with some tooling (Composer, Symfony console, QA tools)
 
 ### Domain configuration (first time only)
 

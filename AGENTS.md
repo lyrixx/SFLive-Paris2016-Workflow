@@ -2,7 +2,7 @@
 
 Instructions for AI agents working on this project.
 
-## Fundamental rule: never run PHP/Node/Composer on the host machine
+## Fundamental rule: never run PHP/Composer on the host machine
 
 Everything goes through the `builder` container, via Castor:
 
@@ -19,7 +19,7 @@ Host prerequisites only: Docker, Bash, Castor.
 castor start                                 # build + install + up + migrate
 castor stop                                  # stop the stack
 castor logs [--service=service]              # logs (frontend, postgres, ...)
-castor app:install                           # composer install + qa:install
+castor app:install                           # composer install + importmap:install + qa:install
 castor app:cache-clear                       # clear (and warm up) the application cache
 castor app:db:migrate                        # Doctrine migrations (alias: castor migrate)
 castor postgres -- select 1 from foobar      # one-off command database query
@@ -56,7 +56,7 @@ Without option, the `default` context applies.
   (`app_test` database in the test environment). On Clever Cloud, `.env.prod` builds it
   from the add-on's `POSTGRESQL_ADDON_*` variables: never set DATABASE_URL there
 - nginx + php-fpm (service `frontend`), Traefik router, HTTPS on `<root_domain>` (see `castor.php`)
-- Node/yarn only inside the `builder` container
+- No Node.js, not even in the `builder` container: the front-end has no build step
 - Front-end: AssetMapper, without a build step. Bootstrap and Mermaid are pinned in
   `importmap.php` (`castor builder -- bin/console importmap:require <package>`).
   `composer install` downloads them into `assets/vendor/` (`importmap:install`), and
@@ -75,9 +75,9 @@ Without option, the `default` context applies.
 Tools run inside the builder. `qa:cs` and `qa:twig-cs` **apply fixes by default** — pass `--dry-run` to only check.
 
 ```bash
-castor qa:all                                # everything: cs + phpstan + twig-cs + lint-expressions + phpunit
+castor qa                                    # everything: cs + phpstan + twig-cs + lint-expressions + phpunit
 castor qa:cs [--dry-run]                     # PHP-CS-Fixer (.php-cs-fixer.php)
-castor qa:phpstan [-b]                       # PHPStan level 8 (phpstan.neon)
+castor qa:phpstan [-b] [--fix]               # PHPStan level 8 (phpstan.neon)
 castor qa:twig-cs [--dry-run]                # Twig-CS-Fixer
 castor qa:lint-expressions                   # lint:expressions (workflow guards, security attributes...)
 castor qa:phpunit                            # PHPUnit (tests/)
